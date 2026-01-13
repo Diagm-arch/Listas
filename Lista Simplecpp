@@ -1,0 +1,98 @@
+#include <iostream>
+using namespace std;
+
+class Pista {
+    public:
+    int secreto;
+    Pista* siguientePista;
+};
+
+void esconderPista(Pista*& MapaDelTesoro, int codigo) {
+    Pista* nuevaPista = new Pista();
+    nuevaPista->secreto = codigo;
+    nuevaPista->siguientePista = nullptr;
+
+    if (MapaDelTesoro == nullptr) {
+        MapaDelTesoro = nuevaPista;
+        return;
+    }
+
+    Pista* explorador = MapaDelTesoro;
+    while (explorador->siguientePista != nullptr) {
+        explorador = explorador->siguientePista;
+    }
+    explorador->siguientePista = nuevaPista;
+}
+
+bool descifrarCodigo(Pista* MapaDelTesoro, int codigoBuscado) {
+    Pista* explorador = MapaDelTesoro;
+    while (explorador != nullptr) {
+        if (explorador->secreto == codigoBuscado) {
+            return true;
+        }
+        explorador = explorador->siguientePista;
+    }
+    return false;
+}
+
+void quemarPista(Pista*& MapaDelTesoro, int codigoOdiado) {
+    if (MapaDelTesoro == nullptr) return;
+
+    if (MapaDelTesoro->secreto == codigoOdiado) {
+        Pista* pistaVieja = MapaDelTesoro;
+        MapaDelTesoro = MapaDelTesoro->siguientePista;
+        delete pistaVieja;
+        cout << "Pista con secreto " << codigoOdiado << " destruida." << endl;
+        return;
+    }
+
+    Pista* explorador = MapaDelTesoro;
+    Pista* rastroAnterior = nullptr;
+
+    while (explorador != nullptr && explorador->secreto != codigoOdiado) {
+        rastroAnterior = explorador;
+        explorador = explorador->siguientePista;
+    }
+
+    if (explorador == nullptr) {
+        cout << "El secreto " << codigoOdiado << " no estaba en el mapa." << endl;
+        return;
+    }
+
+    rastroAnterior->siguientePista = explorador->siguientePista;
+    delete explorador;
+    cout << "Pista con secreto " << codigoOdiado << " destruida." << endl;
+}
+
+void leerMapa(Pista* MapaDelTesoro) {
+    Pista* explorador = MapaDelTesoro;
+    cout << "Ruta del Tesoro: ";
+    while (explorador != nullptr) {
+        cout << "[Secreto: " << explorador->secreto << "] -> ";
+        explorador = explorador->siguientePista;
+    }
+    cout << "X (Fin)" << endl;
+}
+
+int main() {
+    Pista* miMapa = nullptr;
+
+    esconderPista(miMapa, 10);
+    esconderPista(miMapa, 20);
+    esconderPista(miMapa, 30);
+    esconderPista(miMapa, 40);
+
+    leerMapa(miMapa);
+
+    int codigoBuscado = 10;
+    if (descifrarCodigo(miMapa, codigoBuscado)) {
+        cout << "El secreto " << codigoBuscado << " SI esta en el mapa." << endl;
+    } else {
+        cout << "El secreto " << codigoBuscado << " NO existe." << endl;
+    }
+
+    quemarPista(miMapa, 20); 
+    leerMapa(miMapa);
+
+    return 0;
+}
